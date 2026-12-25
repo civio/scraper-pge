@@ -70,7 +70,8 @@ class ProgrammeBreakdown < BaseBreakdown
 
     # Finally
     cell.text.strip =~ /^\s*Programa: (\d\d\d\w) (.+)$/
-    [$1, $2]
+    # Strip trailing \r captured from CRLF-separated lines inside nested header <td>s (2018 budget).
+    [$1, $2.strip]
   end
 
   # Returns a list of budget items and subtotals. Because of the convoluted format of the 
