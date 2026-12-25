@@ -137,6 +137,21 @@ class ProgrammeBreakdownTest < Minitest::Test
                  breakdown.get_programme_id_and_name
   end
 
+  # The 2018 approved budget nests header cells inside an outer <td> separated by CRLF,
+  # so the line-anchored regex matches an interior line whose trailing \r must be stripped.
+  def test_strips_carriage_returns_from_programme_names_in_crlf_headers
+    page = 'N_18_E_R_31_2_1_G_1_1_1239M_P.HTM'
+    with_archive("PGE-ROM/doc/HTM/#{page}" => crlf_programme_header_html) do |archive|
+      BudgetSource.open(archive) do |source|
+        breakdown = ProgrammeBreakdown.new(source.document(page))
+
+        assert_equal ['60', 'SEGURIDAD SOCIAL'], breakdown.get_section_id_and_name
+        assert_equal ['239M', 'Gestión de los servicios sociales de la Seguridad Social'],
+                     breakdown.get_programme_id_and_name
+      end
+    end
+  end
+
   # These subtotals are not in the expense list, but we need them to rebuild the hierarchy
   def test_lists_the_institutions_behind_the_programme
     breakdown = ProgrammeBreakdown.new(fixture_document('N_13_E_R_31_2_1_G_1_1_1224M_P.HTM'))
@@ -146,6 +161,20 @@ class ProgrammeBreakdownTest < Minitest::Test
       { section: '60', service: '01',
         description: 'PENSIONES Y PRESTACIONES ECONÓMICAS DE LA SEGURIDAD SOCIAL' },
     ], breakdown.institutions
+  end
+
+  private
+
+  def crlf_programme_header_html
+    <<~HTML.gsub("\n", "\r\n").encode('windows-1252')
+      <html><head><meta charset="windows-1252"></head><body><table><tr><td>
+        <table>
+          <tr><td>Sección: 60 SEGURIDAD SOCIAL</td></tr>
+          <tr><td>Programa: 239M Gestión de los servicios sociales de la Seguridad Social</td></tr>
+          <tr><td>EJERCICIO PRESUPUESTARIO</td></tr>
+        </table>
+      </td></tr></table></body></html>
+    HTML
   end
 end
 
