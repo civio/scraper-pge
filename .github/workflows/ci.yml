@@ -21,6 +21,17 @@ jobs:
       - name: Run RuboCop
         run: bundle exec rubocop
 
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
       # The advisory database is updated first, so this checks against today's advisories
       # rather than whatever shipped with the gem. Dependabot watches the same ground, but
       # this turns an advisory into a red build instead of a notification.
